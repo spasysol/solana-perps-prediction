@@ -34,13 +34,16 @@ instant on a fast, cheap chain.
   integration + real traction — not attempted; this entry targets the
   $50,000 main track only).
 
-## Links (fill in after the parent pushes the repo — DO NOT invent URLs)
-- GitHub repo: <paste repo URL after browser push — local path is
-  ~/workspace/solana-perps-prediction/>
-- Live demo: <paste Pages/demo URL after deploy — locally it runs at
-  http://localhost:3000 via `node server.mjs`>
-- Demo video: <paste YouTube unlisted URL after recording — script in
-  DEMO_SCRIPT.md, max 3 minutes>
+## Links
+- GitHub repo (LIVE, verified 7 Dec 23:59 WIB):
+  https://github.com/spasysol/solana-perps-prediction
+- Live demo (NOT LIVE YET — will be live after parent enables Pages on
+  branch main, folder /docs):
+  https://spasysol.github.io/solana-perps-prediction/
+- Demo video (NOT ON YOUTUBE YET — local file video/perppulse-demo.mp4,
+  123 s, 1280x800, narrated; parent uploads as Unlisted and pastes the URL
+  here): <paste YouTube Unlisted URL after upload>
+- Full final packet (same content, with verified numbers): SUBMISSION-FINAL.md
 
 ## Team
 Individual entry — Spasysol (@spasysol). One submission per team; this is the

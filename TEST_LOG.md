@@ -75,3 +75,10 @@ Screenshots: `screenshots/01-tickers.png`, `02-perp-open.png`,
   sim) — labelled as simulated in the UI and README.
 - GitHub push + hackathon form submit NOT done by this build (parent does it
   via browser after verification, per instructions).
+
+## 6. Re-verification after baseline-ui polish — 8 Dec 2026 ~00:15 WIB
+- `npm test` re-run: 13/13 PASS (engines untouched by the polish).
+- Static Pages mirror re-verified: 7/9 PASS (same 2 VM-egress misses, see STATIC_DEMO.md).
+- Demo video re-recorded against the polished UI: 123.24 s, 1280x800, narrated,
+  numbers re-quoted from the new recording (SOL $60.14, liq $48.41, strike $61.34,
+  mean reversion −15.8%, buy-the-dip −32.3%). Frames visually inspected.
