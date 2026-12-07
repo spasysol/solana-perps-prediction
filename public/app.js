@@ -12,6 +12,9 @@ const ASSETS = [
 ];
 const LS_KEY = 'perppulse-v1';
 const $ = (id) => document.getElementById(id);
+// Inline error next to the prediction-market actions (baseline-ui: errors
+// live where the action happens, not in an alert popup).
+function setMktErr(msg) { const el = $('mktErr'); if (el) el.textContent = msg || ''; }
 
 let prices = {}; // symbol -> { price, change24h }
 let priceSource = 'connecting…';
@@ -71,6 +74,16 @@ async function fetchPrices() {
       if (Object.keys(prices).length) { tick(); return; }
     } catch { /* try next source */ }
   }
+  // Last resort: clearly-labelled SAMPLE prices (verified live at build time,
+// 7 Dec 2026 ~23:45 WIB) so the demo stays usable when the feed is down.
+// Never presented as live — the label above says SAMPLE.
+  const SAMPLE_PRICES = {
+    SOL: { price: 60.20, change24h: -3.9 },
+    BONK: { price: 0.00000193, change24h: null },
+    JUP: { price: 0.2035, change24h: null },
+    WIF: { price: 0.1237, change24h: null },
+  };
+  prices = SAMPLE_PRICES;
   priceSource = 'SAMPLE prices — live feed unreachable';
   tick();
 }
@@ -236,19 +249,20 @@ function renderMarkets() {
     const m = state.markets.find((x) => x.id === id);
     const stake = Number(document.getElementById(`stake-${id}`)?.value) || 0;
     if (!m) return;
-    if (stake > state.balance) { alert(`Stake ${fmtUsd(stake)} exceeds paper balance ${fmtUsd(state.balance)}.`); return; }
+    if (stake > state.balance) { setMktErr(`Stake ${fmtUsd(stake)} exceeds paper balance ${fmtUsd(state.balance)}.`); return; }
     try {
       const { market: next, shares, price } = buyShares(m, side, stake);
       state.balance = Math.round((state.balance - stake) * 100) / 100;
       state.markets = state.markets.map((x) => (x.id === id ? next : x));
       log(`Bet ${fmtUsd(stake)} on ${side} — "${m.question}" @ $${price.toFixed(2)}/share = ${shares.toFixed(1)} shares.`);
+      setMktErr('');
       saveState(); renderAll();
-    } catch (e) { alert(e.message); }
+    } catch (e) { setMktErr(e.message); }
   }));
   document.querySelectorAll('[data-resolve]').forEach((b) => b.addEventListener('click', () => {
     const m = state.markets.find((x) => x.id === b.dataset.resolve);
     const live = m && prices[m.symbol]?.price;
-    if (!m || !live) { alert('No live price yet — try again in a few seconds.'); return; }
+    if (!m || !live) { setMktErr('No live price yet — try again in a few seconds.'); return; }
     resolveOne(m, live, 'demo-now');
     saveState(); renderAll();
   }));
@@ -305,9 +319,7 @@ function init() {
       state.balance = balanceAfter;
       log(`Opened ${selSide.toUpperCase()} ${selSymbol} ${selLev}x — margin ${fmtUsd(position.marginUsd)}, notional ${fmtUsd(position.notionalUsd)}, entry ${fmtPrice(position.entryPrice)}, liq ${fmtPrice(position.liquidationPrice)}, fee ${fmtUsd(feeUsd)}${tp ? `, TP +${tp}%` : ''}${sl ? `, SL -${sl}%` : ''}.`);
       saveState(); renderAll();
-    } catch (e) { alert(e.message); }
-  });
-  $('createMktBtn').addEventListener('click', () => {
+    } catch (e) { /* preview already shows the error inline, next to the button */ }
     const sym = $('mktSymbol').value;
     const strike = Number($('mktStrike').value);
     const hours = Number($('mktHours').value);
@@ -315,8 +327,9 @@ function init() {
       const m = createMarket({ question: `Will ${sym} close above $${formatStrike(strike)} in ${hours}h?`, strikePrice: strike, symbol: sym, expiryMs: Date.now() + hours * 3600_000 });
       state.markets.push(m);
       log(`Created market: "${m.question}" — strike ${fmtPrice(strike)}, expires in ${hours}h.`);
+      setMktErr('');
       saveState(); renderAll();
-    } catch (e) { alert(e.message); }
+    } catch (e) { setMktErr(e.message); }
   });
   $('runBtBtn').addEventListener('click', async () => {
     $('btResult').innerHTML = '<p class="empty">Fetching 30 days of live SOL candles…</p>';
