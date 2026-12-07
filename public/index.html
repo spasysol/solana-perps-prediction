@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerpPulse — Paper Perps &amp; Prediction Markets on Solana</title>
+<meta name="description" content="Paper perpetuals and prediction markets on Solana. Real live prices, fake money, real risk engine. Built for the Solana Perps & Prediction Markets hackathon, Dec 2026.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Perp<span>Pulse</span><span class="badge">PAPER ONLY</span></h1>
+    <p>Paper perps &amp; prediction markets on Solana. Real live prices, fake money, real risk engine.</p>
+  </div>
+  <div class="balance-box">
+    <div class="big" id="balance">$10,000.00</div>
+    <div class="sub">paper balance &middot; <span id="equityLine"></span></div>
+    <div class="sub" id="priceSource">price feed: connecting…</div>
+    <button class="ghost" id="resetBtn" title="Wipe the paper account and start again at $10,000">Reset paper account</button>
+  </div>
+</header>
+
+<main>
+  <div class="tickers" id="tickers"></div>
+
+  <section id="perps">
+    <h2>Paper Perps</h2>
+    <p class="hint">Long or short SOL, BONK, JUP or WIF with leverage. Margin, liquidation price and funding are computed by the same engine the tests verify (<code>lib/perps.js</code>). No wallet, no real money, nothing onchain.</p>
+    <div class="grid2">
+      <div>
+        <label>Asset</label>
+        <select id="perpSymbol"></select>
+        <label>Side</label>
+        <div class="seg">
+          <button id="sideLong" class="on-long" type="button">LONG</button>
+          <button id="sideShort" type="button">SHORT</button>
+        </div>
+        <label>Leverage</label>
+        <div class="seg" id="levSeg"></div>
+        <label>Margin (paper USD)</label>
+        <input id="perpMargin" type="number" min="1" step="10" value="500">
+        <label>Take-profit % (optional)</label>
+        <input id="perpTp" type="number" min="0" step="1" placeholder="e.g. 10">
+        <label>Stop-loss % (optional)</label>
+        <input id="perpSl" type="number" min="0" step="1" placeholder="e.g. 6">
+        <button class="primary" id="openPerpBtn" type="button">Open paper position</button>
+        <div class="preview" id="perpPreview"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Open positions</h3>
+        <div id="positions"></div>
+        <h3>How the risk engine works</h3>
+        <p class="hint">Fee 0.05% of notional per side. Maintenance margin 0.5% of notional. Liquidation: long at entry &times; (1 &minus; 1/lev + 0.5%), short mirrored. Funding (simulated, max 0.01%/h) is paid by the crowded side — longs pay shorts when long open interest dominates. TP/SL and liquidation are checked on every price tick.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="predictions">
+    <h2>Prediction Markets</h2>
+    <p class="hint">Bet paper USD on where a price closes. Prices come from the parimutuel pool: price(YES) = YES pool / total pool, seeded 50/50. A winning share pays $1.00, a losing share $0.00. Markets resolve against the <b>live</b> price at expiry — “Resolve now” is a labelled demo shortcut that resolves with the current live price.</p>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Open markets</h3>
+        <div id="markets"></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Create a market</h3>
+        <label>Asset</label>
+        <select id="mktSymbol"></select>
+        <label>Strike price (USD)</label>
+        <input id="mktStrike" type="number" step="any" min="0">
+        <label>Expires in</label>
+        <select id="mktHours"><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">72 hours</option></select>
+        <button class="primary" id="createMktBtn" type="button">Create market</button>
+        <p class="hint">Question is generated automatically: “Will SOL close above $X in 24h?” — resolved YES when the live price at expiry is above the strike.</p>
+        <h3>Resolved markets</h3>
+        <div id="resolvedMarkets"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="backtest">
+    <h2>Backtest first, then trade it</h2>
+    <p class="hint">The same strategy engine from the LongTail Backtester (reused component, <code>lib/backtest.js</code>) runs on 30 days of live SOL candles from CoinGecko. No look-ahead: signals fill at the next candle open, fees + slippage charged per side.</p>
+    <div class="grid2">
+      <div>
+        <p class="hint" style="margin-top:0">Runs all three strategies — momentum, mean reversion, buy-the-dip — side by side so you can see which one actually worked on the last 30 days before you paper-trade it.</p>
+        <button class="primary" id="runBtBtn" type="button">Run backtest (SOL, 30 days, 3 strategies)</button>
+      </div>
+      <div id="btResult"><p class="empty">No backtest run yet.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Decision log</h2>
+    <p class="hint">Every open, close, liquidation, funding move, bet and resolution — with the reason. Nothing happens silently.</p>
+    <ul class="log" id="log"></ul>
+  </section>
+</main>
+
+<footer>
+  PerpPulse — built 7–8 Dec 2026 for the Solana Perps &amp; Prediction Markets hackathon. Paper trading only: no real funds, no wallet, no private keys, no onchain transactions. Prices: CoinGecko public API (no key). Perps + prediction engines are new code; the backtest engine is a disclosed reused component from the author's LongTail Backtester.
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
